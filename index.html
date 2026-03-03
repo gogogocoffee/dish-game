@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>今天谁洗碗？</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- 首页 -->
+        <div id="home-page" class="page active">
+            <div class="container">
+                <div class="logo">
+                    <span class="bowl-icon">🥣</span>
+                    <h1>今天谁洗碗？</h1>
+                    <p class="subtitle">让命运来决定吧~</p>
+                </div>
+                
+                <div class="input-section">
+                    <div class="input-group">
+                        <label>你的名字</label>
+                        <input type="text" id="player-name" placeholder="输入你的名字" maxlength="8">
+                    </div>
+                    
+                    <div class="room-section">
+                        <div class="room-buttons">
+                            <button class="btn btn-primary" id="create-room-btn">
+                                🏠 创建房间
+                            </button>
+                            <div class="room-divider">或</div>
+                            <div class="input-group">
+                                <input type="text" id="join-room-code" placeholder="输入房间号" maxlength="6">
+                            </div>
+                            <button class="btn btn-secondary" id="join-room-btn">
+                                🚪 加入房间
+                            </button>
+                        </div>
+                        <p class="room-hint" id="room-hint">创建房间后，将房间号发给朋友一起玩</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏选择页 -->
+        <div id="game-select-page" class="page">
+            <div class="container">
+                <div class="players-display">
+                    <span class="player-name" id="display-player1">玩家1</span>
+                    <span class="vs">VS</span>
+                    <span class="player-name" id="display-player2">玩家2</span>
+                </div>
+                
+                <h2 class="select-title">选择游戏</h2>
+                
+                <div class="game-grid">
+                    <div class="game-card" data-game="rps">
+                        <div class="game-icon">✊</div>
+                        <h3>石头剪刀布</h3>
+                        <p>经典对决</p>
+                    </div>
+                    
+                    <div class="game-card" data-game="wheel">
+                        <div class="game-icon">🎡</div>
+                        <h3>幸运转盘</h3>
+                        <p>命运之轮</p>
+                    </div>
+                    
+                    <div class="game-card" data-game="memory">
+                        <div class="game-icon">🃏</div>
+                        <h3>翻牌配对</h3>
+                        <p>记忆挑战</p>
+                    </div>
+                    
+                    <div class="game-card" data-game="dice">
+                        <div class="game-icon">🎲</div>
+                        <h3>骰子比大小</h3>
+                        <p>运气对决</p>
+                    </div>
+                </div>
+                
+                <button class="btn btn-back" id="back-home-btn">
+                    ← 返回
+                </button>
+            </div>
+        </div>
+
+        <!-- 石头剪刀布游戏页 -->
+        <div id="rps-page" class="page">
+            <div class="container">
+                <div class="game-header">
+                    <span class="player-name" id="rps-player1">玩家1</span>
+                    <span class="score" id="rps-score1">0</span>
+                    <span class="vs">VS</span>
+                    <span class="score" id="rps-score2">0</span>
+                    <span class="player-name" id="rps-player2">玩家2</span>
+                </div>
+                
+                <div class="rps-arena">
+                    <div class="rps-hand" id="rps-hand1">❓</div>
+                    <div class="rps-hand" id="rps-hand2">❓</div>
+                </div>
+                
+                <div class="rps-controls" id="rps-controls">
+                    <p class="turn-indicator" id="rps-turn">等待开始...</p>
+                    <div class="rps-buttons">
+                        <button class="rps-btn" data-choice="rock">✊</button>
+                        <button class="rps-btn" data-choice="scissors">✌️</button>
+                        <button class="rps-btn" data-choice="paper">🖐️</button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-back" id="back-select-rps">← 返回</button>
+            </div>
+        </div>
+
+        <!-- 幸运转盘游戏页 -->
+        <div id="wheel-page" class="page">
+            <div class="container">
+                <div class="players-display">
+                    <span class="player-name" id="wheel-player1">玩家1</span>
+                    <span class="vs">VS</span>
+                    <span class="player-name" id="wheel-player2">玩家2</span>
+                </div>
+                
+                <div class="wheel-container">
+                    <div class="wheel-pointer">▼</div>
+                    <div class="wheel" id="wheel">
+                        <div class="wheel-segment seg1">🥣</div>
+                        <div class="wheel-segment seg2">💕</div>
+                        <div class="wheel-segment seg3">🥣</div>
+                        <div class="wheel-segment seg4">💕</div>
+                        <div class="wheel-segment seg5">🥣</div>
+                        <div class="wheel-segment seg6">💕</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" id="spin-btn">转动转盘</button>
+                
+                <button class="btn btn-back" id="back-select-wheel">← 返回</button>
+            </div>
+        </div>
+
+        <!-- 翻牌配对游戏页 -->
+        <div id="memory-page" class="page">
+            <div class="container">
+                <div class="game-header">
+                    <div class="player-score">
+                        <span class="player-name" id="memory-player1">玩家1</span>
+                        <span class="score" id="memory-score1">0</span>
+                    </div>
+                    <div class="player-score">
+                        <span class="player-name" id="memory-player2">玩家2</span>
+                        <span class="score" id="memory-score2">0</span>
+                    </div>
+                </div>
+                
+                <p class="turn-indicator" id="memory-turn">玩家1 的回合</p>
+                
+                <div class="memory-grid" id="memory-grid"></div>
+                
+                <button class="btn btn-back" id="back-select-memory">← 返回</button>
+            </div>
+        </div>
+
+        <!-- 骰子比大小游戏页 -->
+        <div id="dice-page" class="page">
+            <div class="container">
+                <div class="players-display">
+                    <span class="player-name" id="dice-player1">玩家1</span>
+                    <span class="vs">VS</span>
+                    <span class="player-name" id="dice-player2">玩家2</span>
+                </div>
+                
+                <div class="dice-arena">
+                    <div class="dice-section">
+                        <div class="dice" id="dice1">🎲</div>
+                        <p id="dice-result1">等待掷骰...</p>
+                    </div>
+                    <div class="dice-section">
+                        <div class="dice" id="dice2">🎲</div>
+                        <p id="dice-result2">等待掷骰...</p>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" id="roll-btn">掷骰子</button>
+                
+                <button class="btn btn-back" id="back-select-dice">← 返回</button>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-page" class="page">
+            <div class="container">
+                <div class="result-animation">
+                    <div class="confetti"></div>
+                    <div class="dish-bubble">🥣</div>
+                </div>
+                
+                <h2 class="result-title">今天洗碗的是...</h2>
+                
+                <div class="loser-name" id="loser-name">???</div>
+                
+                <div class="result-message" id="result-message">
+                    加油洗碗哦~ 💪
+                </div>
+                
+                <div class="result-actions">
+                    <button class="btn btn-primary" id="play-again-btn">再来一局</button>
+                    <button class="btn btn-secondary" id="home-btn">返回首页</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
